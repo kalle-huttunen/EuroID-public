@@ -432,7 +432,7 @@ Full details: `docs/architecture/infrastructure/OBSERVABILITY_ARCHITECTURE.md`
 
 ## CI/CD
 
-The repository has no CI pipeline (`.github/` holds CODEOWNERS, Dependabot, issue and pull request templates and `SECURITY.md`, no workflows). The gates are the Husky hooks in `.husky/`:
+The repository has no CI pipeline (`.github/` holds CODEOWNERS, issue and pull request templates and `SECURITY.md`, and in the development repository the Dependabot config; no workflows). The gates are the Husky hooks in `.husky/`:
 
 | Hook | What it runs |
 |------|--------------|

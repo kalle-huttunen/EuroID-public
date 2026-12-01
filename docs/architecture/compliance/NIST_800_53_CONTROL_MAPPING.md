@@ -91,7 +91,7 @@ AU-9, AU-10 and SI-7: GDPR erasures run before commit `47fa1cd7` (2026-11-24) re
 |---------|-------|------------------------|--------|
 | RA-3 | Risk Assessment | 7-factor identity risk scoring: `backend/src/modules/risk-scoring/risk-scoring.service.ts`, `backend/src/infrastructure/config/risk-scoring.config.ts` | Implemented |
 | RA-5 | Vulnerability Monitoring | None | Planned: no Trivy or other container scan runs (no CI: `.github/` has no workflows; the `.husky/` hooks scan no images) |
-| RA-5(2) | Update Vulnerabilities | `.github/dependabot.yml` (weekly npm update pull requests for `backend/` and `frontend/`) | Partial: no `npm audit` runs (no CI, not in the `.husky/` hooks) |
+| RA-5(2) | Update Vulnerabilities | Dependabot in the development repository (`.github/dependabot.yml` there: weekly npm update pull requests for `backend/` and `frontend/`) | Partial: no `npm audit` runs (no CI, not in the `.husky/` hooks) |
 | RA-7 | Risk Response | Dry-run impact analysis: `backend/src/modules/blueprints/impact-analysis.service.ts`, `POST /policy/simulate` | Partial: dry runs exist, but no code requires one before every destructive action |
 
 ## SC — System & Communications Protection
@@ -108,7 +108,7 @@ AU-9, AU-10 and SI-7: GDPR erasures run before commit `47fa1cd7` (2026-11-24) re
 
 | Control | Title | Implementation Evidence | Status |
 |---------|-------|------------------------|--------|
-| SI-2 | Flaw Remediation | Git hooks: `.husky/pre-commit` (ESLint, related Jest tests), `.husky/pre-push` (backend type check, tests, Temporal e2e); `.github/dependabot.yml` | Partial: no CI and no automated security scanning; the local hooks can be bypassed |
+| SI-2 | Flaw Remediation | Git hooks: `.husky/pre-commit` (ESLint, related Jest tests), `.husky/pre-push` (backend type check, tests, Temporal e2e); Dependabot update pull requests in the development repository | Partial: no CI and no automated security scanning; the local hooks can be bypassed |
 | SI-3 | Malicious Code Protection | None | Planned: no CodeQL or other SAST runs (no CI, not in the `.husky/` hooks) |
 | SI-4 | System Monitoring | OpenTelemetry distributed tracing: `backend/src/infrastructure/observability/tracing.ts`, `backend/src/infrastructure/observability/observability.module.ts` | Implemented |
 | SI-5 | Security Alerts, Advisories & Directives | None | Planned: there is no Shared Signals (SSF/CAEP) implementation (`backend/src/modules/shared-signals/` does not exist) |
