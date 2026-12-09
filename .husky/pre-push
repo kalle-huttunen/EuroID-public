@@ -1,0 +1,70 @@
+# Pre-push gate: backend type-check, unit/integration tests, and Temporal workflow e2e suite,
+# plus frontend type-check and unit tests. Runs only the changed side on incremental pushes,
+# and runs backend (4 Jest workers, then 2 Temporal e2e workers) concurrently with frontend
+# (8 Vitest workers) on full pushes so total runtime finishes under GitHub's 6-minute SSH window.
+run_backend=0
+run_frontend=0
+saw_ref=0
+zero_oid="0000000000000000000000000000000000000000"
+
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ -z "$local_sha" ] && continue
+  saw_ref=1
+  if [ "$local_sha" = "$zero_oid" ]; then
+    continue
+  fi
+  if [ "$remote_sha" = "$zero_oid" ] || ! git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
+    run_backend=1
+    run_frontend=1
+  else
+    if ! git diff --quiet "$remote_sha" "$local_sha" -- backend/ scripts/ package.json package-lock.json .husky/; then
+      run_backend=1
+    fi
+    if ! git diff --quiet "$remote_sha" "$local_sha" -- frontend/ swagger-spec.json scripts/ package.json package-lock.json .husky/; then
+      run_frontend=1
+    fi
+  fi
+done
+
+if [ "$saw_ref" -eq 0 ]; then
+  run_backend=1
+  run_frontend=1
+fi
+
+b_log=$(mktemp)
+f_log=$(mktemp)
+trap 'rm -f "$b_log" "$f_log"' EXIT
+
+b_pid=""
+f_pid=""
+
+if [ "$run_backend" -eq 1 ]; then
+  (cd backend && npm run typecheck && npx jest --maxWorkers=4 && TEMPORAL_E2E=1 npm run test:e2e) >"$b_log" 2>&1 &
+  b_pid=$!
+fi
+
+if [ "$run_frontend" -eq 1 ]; then
+  (cd frontend && npm run typecheck && npx vitest run --maxWorkers=8) >"$f_log" 2>&1 &
+  f_pid=$!
+fi
+
+rc=0
+if [ -n "$b_pid" ]; then
+  if ! wait "$b_pid"; then
+    cat "$b_log" >&2
+    rc=1
+  else
+    tail -n 10 "$b_log"
+  fi
+fi
+
+if [ -n "$f_pid" ]; then
+  if ! wait "$f_pid"; then
+    cat "$f_log" >&2
+    rc=1
+  else
+    tail -n 10 "$f_log"
+  fi
+fi
+
+exit "$rc"
